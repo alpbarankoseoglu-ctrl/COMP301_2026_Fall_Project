@@ -8,6 +8,9 @@ COPY charging charging
 COPY billing billing
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package -DskipTests
 
+FROM build AS verify
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp verify
+
 FROM eclipse-temurin:21-jre
 ARG SERVICE
 COPY --from=build /code/${SERVICE}/target/${SERVICE}-1.0.0.jar /app.jar

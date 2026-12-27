@@ -1,0 +1,34 @@
+digraph current {
+  graph [bgcolor="white", rankdir=TB, pad="0.18", nodesep=0.24, ranksep=0.42, fontname="Arial", splines=polyline]
+  node [shape=box, fontname="Arial", fontsize=15, margin="0.16,0.11", style="rounded,filled", fillcolor="#e6f2ed", color="#72a897", fontcolor="#103e39"]
+  edge [fontname="Arial", fontsize=11, color="#488679", fontcolor="#174c48", arrowsize=.72]
+  web [label="React client", fillcolor="#cef586", color="#a1cb55"]
+  gateway [label="NGINX gateway     8080",fillcolor="#103e39",fontcolor=white]
+  web->gateway [label="  HTTP"]
+  {rank=same
+    station [label="Station     8081"]
+    reservation [label="Reservation     8082"]
+    charging [label="Charging     8083"]
+    billing [label="Billing     8084"]
+  }
+  gateway->station
+  gateway->reservation
+  gateway->charging
+  gateway->billing
+  station->reservation [dir=back,label=" REST "]
+  reservation->charging [dir=back,label=" REST "]
+  node [shape=cylinder,style=filled,fontsize=13,fillcolor="#f6f8f6",color="#99aca9"]
+  s [label="station DB"]
+  r [label="reservation DB"]
+  c [label="charging DB"]
+  b [label="billing DB"]
+  station->s
+  reservation->r
+  charging->c
+  billing->b
+  q [shape=box,style="rounded,filled",label="RabbitMQ\ncurrent.completed.v1",fillcolor="#fff0cc",color="#d4ab50"]
+  charging->q [label=" publish",color="#b77929",fontcolor="#966621"]
+  q->billing [label=" deliver",color="#b77929",fontcolor="#966621",constraint=false]
+  c->q [style=invis]
+  b->q [style=invis]
+}

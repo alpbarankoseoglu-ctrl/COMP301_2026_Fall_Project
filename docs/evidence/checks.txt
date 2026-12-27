@@ -1,0 +1,10 @@
+PASS  Sign-up, login, invalid JWT, missing auth, invalid, missing and offline points
+PASS  Filtering, details, owner-only cancellation and invalid state
+PASS  Two drivers race for one connector, exactly one succeeds
+PASS  Start, replay, owner checks, stop and replay
+PASS  RabbitMQ delivery, one correct bill, isolated history and release
+PASS  Charging published and released while Billing was offline
+PASS  Billing restart consumed the queued event and created exactly one bill
+PASS  Browser search and connector filter
+PASS  Browser sign-up, reservation, start, stop and bill
+PASS  Sign-out and mobile width
