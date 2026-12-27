@@ -1,0 +1,97 @@
+name: current-ev
+x-api: &api
+  JWT_SECRET: ${JWT_SECRET:?Generate .env first}
+  INTERNAL_SECRET: ${INTERNAL_SECRET:?Generate .env first}
+x-amqp: &amqp
+  MQ_HOST: broker
+  MQ_USER: current
+  MQ_PASS: ${MQ_PASS:?Generate .env first}
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${ADMIN_PASS:?Generate .env first}
+      STATION_PASS: ${STATION_PASS:?Generate .env first}
+      RESERVATION_PASS: ${RESERVATION_PASS:?Generate .env first}
+      CHARGING_PASS: ${CHARGING_PASS:?Generate .env first}
+      BILLING_PASS: ${BILLING_PASS:?Generate .env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lab", "-d", "postgres"]
+      interval: 4s
+      timeout: 3s
+      retries: 40
+  broker:
+    image: rabbitmq:4-alpine
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: current
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASS}
+    volumes: [rabbitdata:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 6s
+      timeout: 5s
+      retries: 40
+  station:
+    build:
+      context: .
+      args: { SERVICE: station }
+    environment:
+      <<: *api
+      DB_URL: jdbc:postgresql://db:5432/station
+      DB_PASS: ${STATION_PASS}
+
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      db: { condition: service_healthy }
+  reservation:
+    build:
+      context: .
+      args: { SERVICE: reservation }
+    environment:
+      <<: *api
+      DB_URL: jdbc:postgresql://db:5432/reservation
+      DB_PASS: ${RESERVATION_PASS}
+      STATION_URL: http://station:8081
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      db: { condition: service_healthy }
+  charging:
+    build:
+      context: .
+      args: { SERVICE: charging }
+    environment:
+      <<: [*api, *amqp]
+      DB_URL: jdbc:postgresql://db:5432/charging
+      DB_PASS: ${CHARGING_PASS}
+      RESERVATION_URL: http://reservation:8082
+    ports: ["127.0.0.1:8083:8083"]
+    depends_on:
+      db: { condition: service_healthy }
+      broker: { condition: service_healthy }
+  billing:
+    build:
+      context: .
+      args: { SERVICE: billing }
+    environment:
+      <<: [*api, *amqp]
+      DB_URL: jdbc:postgresql://db:5432/billing
+      DB_PASS: ${BILLING_PASS}
+
+    ports: ["127.0.0.1:8084:8084"]
+    depends_on:
+      db: { condition: service_healthy }
+      broker: { condition: service_healthy }
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [station, reservation, charging, billing]
+volumes:
+  pgdata:
+  rabbitdata:
