@@ -11,3 +11,6 @@
 *.pem
 *.key
 .DS_Store
+
+__pycache__/
+.attach_pid*
