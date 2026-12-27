@@ -1,0 +1,51 @@
+CURRENT
+COMP 301 Smart EV Charging Network
+
+Windows quick start
+
+1. Extract all files before you start. Keep the folder structure.
+2. Open Docker Desktop and wait for the engine to start.
+3. Double-click Start.cmd in this folder. Leave the terminal open during setup.
+4. Wait for http://localhost:8080 to open. Select Reserve, then Create account.
+5. Use a test email and a unique test password. Confirm your reservation,
+   start charging, wait a few seconds and stop. Check Bills.
+6. Test.cmd runs optional automated checks. Stop.cmd shuts down the stack
+   and keeps the data. Keep the generated .env file private.
+
+If setup fails, keep the error message. See README.md for troubleshooting.
+Do not send or commit your .env file. Do not upload a ZIP of the folder after
+starting the app because it will then contain your local credentials.
+
+Project materials
+
+docs/System-Design.pdf    Architecture, APIs, databases and event delivery
+docs/Testing-Report.pdf   Test results and execution limits
+docs/Current.pptx         Eight slides with speaker notes
+docs/Demo.md              Live walkthrough and questions
+docs/evidence/            Real screenshots and test summaries
+docs/openapi/             Generated REST API specifications
+
+GitHub
+
+The packaged Current.bundle contains the local development history.
+The commits identify Codex as their author. No remote repository was created.
+For a working Git checkout, open Git Bash in this extracted folder and run
+
+  git clone Current.bundle ../Current-git
+  cd ../Current-git
+  git log --oneline
+
+Work in that checkout for future changes. If you already used Start.cmd in
+the original folder, run Stop.cmd there and copy its .env into the new
+checkout before starting it. Both folders use the same Docker volumes.
+
+When you have an empty GitHub repository and are ready to publish your work,
+replace YOUR-REPOSITORY-URL with its HTTPS URL in the following commands.
+
+  git remote set-url origin YOUR-REPOSITORY-URL
+  git push -u origin main
+
+Review the repository visibility and Actions quota before pushing.
+Check your course rules for solo submissions and AI assistance. The project
+brief specifies three students. Add your identity only to work you submit
+and document your own changes and tests accurately.
